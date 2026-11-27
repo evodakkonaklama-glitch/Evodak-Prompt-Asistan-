@@ -3432,6 +3432,45 @@
  },
  "aktarimRaporu": [
   [
+   "Aktarım Raporu — Rev.12 · Birleşik Liste NİHAİ Rev 2.1"
+  ],
+  [
+   "27.11.2026 · Claude"
+  ],
+  [
+   "ÖZET"
+  ],
+  [
+   "Ana Liste'den yeni kayıt",
+   "4439"
+  ],
+  [
+   "Prompt Kütüphanesi'nden yeni prompt",
+   "16"
+  ],
+  [
+   "Rehber & Notlar'dan yeni kayıt",
+   "23"
+  ],
+  [
+   "Görsellerden v17'den benzersiz kayıt (Test Edilecek)",
+   "182"
+  ],
+  [
+   "Toplam Kod & Command kaydı",
+   "8561"
+  ],
+  [
+   "Alınmayan: AI Dışı Bilgiler sekmesi",
+   "361"
+  ],
+  [
+   ""
+  ],
+  [
+   "— Önceki rapor —"
+  ],
+  [
    "Aktarım Raporu — Rev.11 · Birleşik kütüphane"
   ],
   [
@@ -3763,5 +3802,5 @@
   ]
  ],
  "kaynak": "Evodak AI Kütüphanesi Birleşik REV 2.xlsx (37 dosyanın birleşimi) + panel Rev.10 kayıtları",
- "not": "Rev.11 (10.11.2026): Kod & Command bölümü birleşik kütüphaneye taşındı. 16 ana / 182 alt kategori. Panelin 757 kaydı kütüphanedeki karşılığıyla birleştirildi (PR numaraları korundu), 20 panel kaydı yeni kategorilere atandı, 3079 yeni kayıt PR-0778'den itibaren eklendi, 45 sektör terimi Claude tarafından eklendi. Kütüphane ID'si her kayıtta 'evId' alanında."
+ "not": "Rev.12 (27.11.2026): Birleşik Liste NİHAİ Rev 2.1 (23.11.2026) ve Görsellerden v17 aktarıldı; 4660 yeni kayıt PR-3902'den itibaren (evId 'R21-…' / 'G17-…'). AI Dışı Bilgiler panele alınmadı. Rev.11 (10.11.2026): Kod & Command bölümü birleşik kütüphaneye taşındı. 16 ana / 182 alt kategori. Panelin 757 kaydı kütüphanedeki karşılığıyla birleştirildi (PR numaraları korundu), 20 panel kaydı yeni kategorilere atandı, 3079 yeni kayıt PR-0778'den itibaren eklendi, 45 sektör terimi Claude tarafından eklendi. Kütüphane ID'si her kayıtta 'evId' alanında."
 }
