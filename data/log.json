@@ -13000,5 +13000,6 @@
 {"id":"L202611301255230148","at":"2026-11-30T12:55:23.000Z","by":"Claude","col":"kod","docId":"PR-8519","action":"düzenle","title":"productphotography","changes":{"cikti":["","Ürün fotoğrafı"]},"note":"Claude sohbetinden · İngilizce alan tamamlama"},
 {"id":"L202611301255230149","at":"2026-11-30T12:55:23.000Z","by":"Claude","col":"kod","docId":"PR-8522","action":"düzenle","title":"remove-background","changes":{"cikti":["","Arka planı kaldırılmış görsel"]},"note":"Claude sohbetinden · İngilizce alan tamamlama"},
 {"id":"L202611301255230150","at":"2026-11-30T12:55:23.000Z","by":"Claude","col":"kod","docId":"PR-8523","action":"düzenle","title":"style-transfer","changes":{"cikti":["","Stil aktarılmış görsel"]},"note":"Claude sohbetinden · İngilizce alan tamamlama"},
-{"id":"L202611301255230151","at":"2026-11-30T12:55:23.000Z","by":"Claude","col":"kod","docId":"PR-8537","action":"düzenle","title":"negotiation-coach","changes":{"cikti":["","Müzakere koçluğu"]},"note":"Claude sohbetinden · İngilizce alan tamamlama"}
+{"id":"L202611301255230151","at":"2026-11-30T12:55:23.000Z","by":"Claude","col":"kod","docId":"PR-8537","action":"düzenle","title":"negotiation-coach","changes":{"cikti":["","Müzakere koçluğu"]},"note":"Claude sohbetinden · İngilizce alan tamamlama"},
+{"id":"L20261130155537992a8358","at":"2026-11-30T12:55:37Z","by":"Claude","col":"kod","docId":"PR-8358","action":"düzenle","title":"—","changes":{"durum":["Aktif","Arşiv"]},"note":"Claude sohbetinden · başlıksız ve içeriksiz kayıt arşive alındı"}
 ]
