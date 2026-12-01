@@ -253,11 +253,13 @@ ${String(text).slice(0,40000)}`);
     FORM.applyParsed(r,recordId&&DATA.gecmis.get(recordId)?recordId:null);
   }catch(e){toast(t('Ayrıştırılamadı: ','Could not parse: ')+(e.message||e),5000)}
 };
+/* Hedef listesi: yalnızca prompt yazılan yapay zekâlar (AI Platform → form grubu dolu olanlar) + Genel */
+function iyTargets(cur){const l=platNames().filter(n=>{if(n===ALL)return true;const p=platByName(n);return p&&arr(p.formGrup).length>0});if(cur&&!l.includes(cur))l.push(cur);return l}
 function iySettingsHtml(){
   const s=IY.set;const seg=k=>`<div class="optchips">${IYOPT[k].map(([o,en])=>`<button type="button" data-iyset="${k}|${esc(o)}" aria-pressed="${s[k]===o}">${esc(isEN()?en:o)}</button>`).join('')}</div>`;
   return `<div class="fld"><label>${esc(t('Seviye','Level'))}</label>${seg('seviye')}<span class="hint">${esc(t('Hafif: yazım ve düzen · Güçlendir: eksikleri tamamla · Baştan: yeniden kurgula','Light: spelling and layout · Strengthen: fill gaps · Rewrite: rebuild'))}</span></div>
   <div class="fld"><label>${esc(t('Hedef','Goal'))}</label>${seg('hedef')}</div>
-  <div class="fld"><label for="iyAi">${esc(t('Hedef yapay zeka değişsin mi?','Change the target AI?'))}</label><select id="iyAi" data-iyf="ai"><option value="">${esc(t('Değişmesin','No change'))}</option>${platNames().map(p=>`<option ${s.ai===p?'selected':''}>${esc(p)}</option>`).join('')}</select></div>
+  <div class="fld"><label for="iyAi">${esc(t('Hedef yapay zeka değişsin mi?','Change the target AI?'))}</label><select id="iyAi" data-iyf="ai"><option value="">${esc(t('Değişmesin','No change'))}</option>${iyTargets(s.ai).map(p=>`<option ${s.ai===p?'selected':''}>${esc(p)}</option>`).join('')}</select></div>
   <div class="fld"><label>${esc(t('Dil','Language'))}</label>${seg('dil')}</div>
   <div class="fld"><label for="iyNot">${esc(t('Notunuz (şunu ekle / şunu çıkar)','Your note (add this / remove that)'))}</label><textarea id="iyNot" data-iyf="not">${esc(s.not)}</textarea></div>`;
 }
@@ -269,12 +271,12 @@ RENDER.iyilestir=()=>{
     :`<p class="hint">${esc(t('Kayıtlı Promptlar’dan seçin. Birden fazla seçerseniz sırayla toplu iyileştirilir.','Pick from Saved Prompts. Selecting several improves them one after another.'))}</p><div class="mini" style="max-height:320px;overflow:auto">${recs.map(([i,d])=>`<label class="r" style="cursor:pointer"><input type="checkbox" data-iypick="${i}" ${IY.picks.has(i)||(IY.src.type==='record'&&IY.src.col==='gecmis'&&IY.src.id===i&&!IY.picks.size)?'checked':''}><span class="w">${esc(d.baslik)}</span><small>${esc(turLab(d.tur))}</small></label>`).join('')||`<p class="hint">${esc(t('Kayıt yok.','No records.'))}</p>`}</div>${IY.src.type==='record'&&IY.src.col!=='gecmis'?`<p class="hint">${esc(t('Seçili','Selected'))}: <b>${esc(IY.src.name)}</b> (${esc(COLDEF[IY.src.col].name())})</p>`:''}`;
   const r=IY.res;
   v.innerHTML=`<div class="vhead"><div><h2>${esc(t('Evodak Prompt İyileştirme','Evodak Prompt Improvement'))}</h2><p>${esc(t('Daha önce oluşturulmuş bir promptu yükleyin; AI 10 ölçütle puanlar, eksikleri listeler, boşlukları tamamlar, adım adım düşünüp kendi taslağını eleştirir ve iyileştirilmiş halini verir. Kabul ettiğinizde Kayıtlı Promptlar’a yeni revizyon olarak kaydedilir; eski hali silinmez.','Load an existing prompt; AI scores it on 10 criteria, lists gaps, fills them, thinks step by step, critiques its own draft and returns an improved version. Accepting saves it as a new revision in Saved Prompts; the old one is kept.'))}</p></div></div>
-  ${!LLM.ready()?`<div class="note err"><span>${esc(t('İyileştirme için Ayarlar’dan Anthropic API anahtarı girin. Alternatif: promptu Claude sohbetine yapıştırıp “Panel Promptu 10 – Prompt İyileştirme” talimatını kullanın.','Enter an Anthropic API key in Settings to improve prompts. Alternative: paste the prompt into a Claude chat with the “Panel Promptu 10 – Prompt İyileştirme” instruction.'))}</span><button class="btn sm" type="button" data-view="ayar">${esc(t('Ayarlar','Settings'))}</button></div>`:''}
+  ${!LLM.ready()?`<div class="note"><span>${esc(t('API anahtarınız yok mu? Sorun değil: promptu girin, ayarları seçin ve “Sohbete kopyala”ya basın; kopyalanan metni Claude veya ChatGPT sohbetine yapıştırın. Panelin içinde otomatik iyileştirme için Ayarlar’dan Anthropic API anahtarı girebilirsiniz.','No API key? No problem: enter the prompt, choose the settings and press “Copy for chat”, then paste it into a Claude or ChatGPT chat. For automatic improvement inside the panel, enter an Anthropic API key in Settings.'))}</span><button class="btn sm" type="button" data-view="ayar">${esc(t('Ayarlar','Settings'))}</button></div>`:''}
   <div class="imain">
     <div class="card"><header><h3>Prompt</h3></header><div class="cbody">
       ${tabsHtml('data-iytab',tb,[['paste',t('Metni yapıştır','Paste text')],['file',t('Dosya yükle','Upload file')],['record',t('Kayıttan seç','Pick a record')]])}
       ${srcHtml}<hr style="border:0;border-top:1px solid var(--rule);margin:4px 0">${iySettingsHtml()}
-      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ai solid" type="button" data-iyrun ${IY.busy?'disabled':''}>${IY.busy?'<span class="spin"></span> '+esc(t('AI çalışıyor…','AI is working…')):esc(IY.picks.size>1?t(`Seçilen ${IY.picks.size} kaydı sırayla iyileştir`,`Improve the ${IY.picks.size} selected records`):t('Analiz et ve iyileştir','Analyse and improve'))}</button></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ai solid" type="button" data-iyrun ${IY.busy?'disabled':''}>${IY.busy?'<span class="spin"></span> '+esc(t('AI çalışıyor…','AI is working…')):esc(IY.picks.size>1?t(`Seçilen ${IY.picks.size} kaydı sırayla iyileştir`,`Improve the ${IY.picks.size} selected records`):t('Analiz et ve iyileştir','Analyse and improve'))}</button><button class="btn" type="button" data-iychat title="${esc(t('Promptu iyileştirme talimatıyla birlikte kopyalar; Claude veya ChatGPT sohbetine yapıştırın. API anahtarı gerekmez.','Copies the prompt together with the improvement instructions; paste into a Claude or ChatGPT chat. No API key needed.'))}">${esc(t('Sohbete kopyala','Copy for chat'))}</button></div><p class="hint" style="margin:0">${esc(t('“Sohbete kopyala”: API anahtarı gerekmez. Kopyalanan metni Claude veya ChatGPT sohbetine yapıştırın; puanlar, eksikler ve iyileştirilmiş prompt orada çıkar.','“Copy for chat”: no API key needed. Paste the copied text into a Claude or ChatGPT chat; scores, gaps and the improved prompt appear there.'))}</p>
       ${IY.queue.length?`<div class="queue">${IY.queue.map((q,i)=>`<div class="q"><span>${esc(q.name)}</span><span>${q.state==='bekliyor'?`<span class="badge">${esc(t('bekliyor','waiting'))}</span>`:q.state==='çalışıyor'?'<span class="spin"></span>':q.state==='hata'?`<span class="badge badb" title="${esc(q.err||'')}">${esc(t('hata','error'))}</span>`:q.state==='kaydedildi'?`<span class="badge okb">${esc(t('kaydedildi','saved'))}</span>`:q.state==='atlandı'?`<span class="badge">${esc(t('atlandı','skipped'))}</span>`:`<span class="badge okb">${q.res?avg(q.res.puan_once)+' → '+avg(q.res.puan_sonra):''}</span> <button class="btn sm" type="button" data-iyq="${i}">${esc(t('Göster','Show'))}</button>`}</span></div>`).join('')}</div>`:''}
     </div></div>
     <div style="display:flex;flex-direction:column;gap:14px;min-width:0">${r?iyResultHtml(r):emptyBox(t('Sonuç burada görünecek','The result will appear here'),t('Puan karşılaştırması, eksik ve sorun listesi, varsayımlar, öz-eleştiri ve iyileştirilmiş prompt.','Score comparison, gaps and issues, assumptions, self-critique and the improved prompt.'))}</div>
@@ -307,8 +309,8 @@ function diffHtml(a,b){const la=String(a).split('\n'),lb=String(b).split('\n');c
     if(wd)html+=wd.map(([ty,x])=>ty==='='?esc(x):ty==='+'?`<span class="a">${esc(x)}</span>`:`<span class="r">${esc(x)}</span>`).join('')+'\n';
     else html+=(rem.length?`<span class="r">${esc(rem.join('\n'))}</span>\n`:'')+(add.length?`<span class="a">${esc(add.join('\n'))}</span>\n`:'')}
   return html}
-async function iyRunOne(text){
-  const s=IY.set;const crit=CRIT.map(([k,l])=>`"${k}" (${l})`).join(', ');
+function iyPrompt(text,mode){
+  const chat=mode==='chat';const s=IY.set;const crit=CRIT.map(([k,l])=>`"${k}" (${l})`).join(', ');
   const prompt=`Sen kıdemli bir prompt mühendisisin. Aşağıdaki promptu analiz et ve iyileştir.
 Ayarlar:
 - Seviye: ${s.seviye} (Hafif düzelt = yalnızca yazım, dil ve düzen; Güçlendir = eksikleri tamamla, belirsizlikleri gider; Baştan yeniden yaz = aynı amaca hizmet eden yeni ve daha iyi bir kurgu)
@@ -318,13 +320,25 @@ Ayarlar:
 - Kullanıcı notu: ${s.not||'yok'}
 - Açıklamaları (sorunlar, varsayımlar, eleştiri, adımlar) ${isEN()?'İngilizce':'Türkçe'} yaz.
 Çalışma biçimi: Adım adım düşün ve adımlarını kısaca özetle. Önce mevcut promptu 10 ölçütle 0-10 arasında puanla: ${crit}. Eksik ve sorunları, her biri için neden önemli olduğuyla listele. Eksik bilgileri en uygun profesyonel varsayımla tamamla ve varsayımları listele; verilmemiş fiyat, tarih, istatistik gibi gerçekleri uydurma, gerekiyorsa [köşeli parantezli] doldurma alanı bırak. Sonra bir taslak yaz, taslağını eleştir, eleştiriye göre düzeltilmiş son hali ver. Promptta geçen özel isim, rakam, adres ve marka bilgilerini aynen koru. Son hali de aynı 10 ölçütle puanla.
-Yanıtı YALNIZCA şu JSON nesnesi olarak ver:
+${chat?iyChatFormat():`Yanıtı YALNIZCA şu JSON nesnesi olarak ver:
 {"baslik":"kayıt için kısa başlık","tur":"Ön prompt formu | Meta-prompt | Nihai prompt","ozet":"tek cümlelik değişiklik özeti","adimlar":["kısa düşünme adımları"],"puan_once":{${CRIT.map(([k])=>`"${k}":0`).join(',')}},"sorunlar":[{"madde":"","neden":""}],"varsayimlar":[""],"elestiri":["taslakta bulup düzelttiğin sorunlar"],"iyilestirilmis":"iyileştirilmiş promptun tam metni","puan_sonra":{${CRIT.map(([k])=>`"${k}":0`).join(',')}}}
 
-İYİLEŞTİRİLECEK PROMPT:
+`}İYİLEŞTİRİLECEK PROMPT:
 """
 ${String(text).slice(0,60000)}
 """`;
+  return prompt}
+function iyChatFormat(){const en=isEN();return (en?'Answer in English':'Yanıtı Türkçe ver')+` ve şu başlıklarla, okunaklı Markdown olarak yaz:
+1. Puanlar — tablo: Ölçüt | Önce (0-10) | Sonra (0-10); en altta ortalamalar.
+2. Değişiklik özeti — tek cümle.
+3. Eksikler ve sorunlar — her madde ve neden önemli olduğu.
+4. Varsayımlar — tamamladığın bilgiler; uydurma gerçek yok.
+5. Öz-eleştiri — taslakta bulup düzelttiğin sorunlar.
+6. İyileştirilmiş prompt — tam metin, kopyalanabilsin diye tek bir kod bloğu içinde.
+
+`}
+async function iyRunOne(text){
+  const prompt=iyPrompt(text,'json');
   const r=await LLM.json(prompt,{big:true,maxTokens:16000});
   if(!r||!String(r.iyilestirilmis||'').trim())throw new Error(t('Boş yanıt geldi','Empty reply'));
   r._orig=text;return r;
@@ -335,6 +349,12 @@ $('#v-iyilestir').addEventListener('click',async e=>{
   if(e.target.closest('[data-iydrop]')){pickFiles(async fs=>{const f=fs[0];try{let x;if(kindOf(f)==='image'){if(!LLM.need())return;toast(t('Görseldeki metin okunuyor…','Reading text in the image…'),6000);const r=await LLM.json('Bu ekran görüntüsündeki prompt metnini olduğu gibi çıkar. JSON: {"metin":"..."}',{images:[f]});x=r.metin||''}else x=await readDocText(f);IY.src={type:'file',text:x,name:f.name};IY.picks.clear();RENDER.iyilestir()}catch(err){toast(t('Okunamadı: ','Could not read: ')+err.message,4500)}});return}
   const d=e.target.closest('[data-iydiff]');if(d){IY.showDiff=d.dataset.iydiff==='1';RENDER.iyilestir();return}
   const q=e.target.closest('[data-iyq]');if(q){const it=IY.queue[+q.dataset.iyq];IY.res=it.res;IY.cur=+q.dataset.iyq;IY.src={type:'record',col:it.col,id:it.id,text:it.res._orig,name:it.name};RENDER.iyilestir();return}
+  if(e.target.closest('[data-iychat]')){
+    let src=IY.src;
+    if(IY.tab==='paste')src={type:'paste',text:($('#iyTxt')||{}).value||IY.src.text||'',name:''};
+    else if(IY.tab==='record'&&IY.picks.size){const id=[...IY.picks][0];const d=DATA.gecmis.get(id);if(d)src={type:'record',col:'gecmis',id,text:d.metin,name:d.baslik};if(IY.picks.size>1)toast(t('Sohbete kopyalama tek kayıtla çalışır; ilk seçilen kayıt kopyalandı.','Copy for chat works with one record; the first selected record was copied.'),5000)}
+    const text=String(src.text||'').trim();if(!text){toast(t('Önce bir prompt girin, yükleyin veya seçin.','Enter, upload or pick a prompt first.'));return}
+    IY.src=src;copyText(iyPrompt(text,'chat'));return}
   if(e.target.closest('[data-iyrun]')){
     if(!LLM.need())return;
     if(IY.tab==='record'&&IY.picks.size>1){
