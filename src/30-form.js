@@ -214,7 +214,7 @@ function filesHtml(){
     ${f.summary?`<div class="sum">${esc(f.summary)}</div>`:''}
     ${f.kind==='video'?`<div class="hint">${esc(t('Video doğrudan okunmaz: birkaç kare çıkarılıp incelenir. Konuşma dökümü için altyazı/transkript dosyası (.srt, .vtt, .txt) da ekleyin.','Video is not read directly: a few frames are extracted and analysed. Add a subtitle/transcript file (.srt, .vtt, .txt) for speech.'))}</div>`:''}
     ${!inMem&&f.kind!=='text'&&!f.text?`<div class="hint">${esc(t('Dosya bu cihazda/oturumda yok; yalnızca adı ve özeti kayıtlı. Yeniden analiz için tekrar yükleyin.','The file is not on this device/session; only its name and summary are kept. Re-upload to analyse again.'))}</div>`:''}
-    <div class="fn">${canAn?`<button class="btn sm ai" type="button" data-fan="${f.id}">${esc(f.analyzed?t('Yeniden analiz et','Analyse again'):t('Analiz et ve formu doldur','Analyse and fill the form'))}</button>`:''}${ai&&f.kind==='image'&&inMem?`<button class="btn sm ai solid" type="button" data-fgen="${f.id}">${esc(t('Bu görsele göre prompt hazırla','Build a prompt from this image'))}</button>`:''}<button class="btn sm" type="button" data-fdel="${f.id}">${esc(t('Kaldır','Remove'))}</button></div></div></div>`}).join('')}</div>`:''}
+    <div class="fn">${canAn?`<button class="btn sm ai" type="button" data-fan="${f.id}">${esc(f.analyzed?t('Yeniden analiz et','Analyse again'):t('Analiz et ve formu doldur','Analyse and fill the form'))}</button>`:''}${ai&&(f.kind==='image'||f.kind==='video')&&inMem?`<button class="btn sm ai solid" type="button" data-fgen="${f.id}">${esc(f.kind==='video'?t('Bu videoya göre prompt hazırla','Build a prompt from this video'):t('Bu görsele göre prompt hazırla','Build a prompt from this image'))}</button>`:''}<button class="btn sm" type="button" data-fdel="${f.id}">${esc(t('Kaldır','Remove'))}</button></div></div></div>`}).join('')}</div>`:''}
   ${!ai?`<p class="hint">${esc(t('Dosya analizi için Ayarlar’dan Anthropic API anahtarı girin. Anahtar olmadan dosyalar forma ad ve kullanım amacıyla eklenir.','Enter an Anthropic API key in Settings to analyse files. Without it, files are added to the form by name and purpose.'))}</p>`:''}`;
 }
 async function addFormFiles(list){
@@ -430,6 +430,7 @@ function updateOut(){
   const words=(x.match(/\S+/g)||[]).length;
   $('#stats').textContent=`${num(x.length)} ${t('karakter','chars')} · ${num(words)} ${t('kelime','words')}`;
   $('#modeHint').textContent=S.mode==='meta'?t('Meta bilgiler + Nihai Prompt Üretim Motoru. Bir sohbet yapay zekâsına yapıştırın ya da "AI ile nihai promptu üret" ile burada üretin.','Meta information + Final Prompt Generation Engine. Paste it into a chat AI, or generate it here with "Generate final prompt with AI".'):t('Seçimlerden doğrudan kurulan prompt. Hedef yapay zekâya hemen yapıştırılabilir.','A prompt built directly from your choices. Paste it straight into the target AI.');
+  {const pf=((S.purpose&&P(S.purpose))||{}).pf;const mh=$('#modeHint');const warnVis=S.mode==='direct'&&(pf==='image'||pf==='video');mh.style.color=warnVis?'var(--bad)':'';if(warnVis)mh.textContent=t('Dikkat: Görsel ve video araçları (Midjourney, Sora, Kling vb.) uzun ve kurallı metni iyi anlamaz. Bu amaç için "Meta talimatlı" modu seçip nihai promptu bir sohbet yapay zekâsına yazdırmanız önerilir.','Note: Image and video tools (Midjourney, Sora, Kling etc.) handle long rule-based text poorly. For this purpose choose the meta mode and let a chat AI write the final prompt.')}
   const mods=visibleMods();const filled=mods.filter(isFilled).length+(S.purpose?1:0);const af=mods.filter(willAiFill).length;
   const emp=mods.filter(willAiFill).map(m=>M[m].t[U()]);
   $('#progress').textContent=t(`${filled}/${mods.length+1} bölüm dolu${af?` · ${af} bölümü AI dolduracak: ${emp.slice(0,3).join(', ')}${emp.length>3?'…':''}`:''}`,`${filled}/${mods.length+1} sections filled${af?` · AI fills ${af}: ${emp.slice(0,3).join(', ')}${emp.length>3?'…':''}`:''}`);
@@ -523,7 +524,7 @@ function prune(){
 }
 function formClick(e){
   const pc=e.target.closest('[data-purpose]');
-  if(pc){const id=pc.dataset.purpose;if(S.purpose!==id){S.purpose=id;S.subs=[];prune()}S.example=false;CMDALL=false;render();return}
+  if(pc){const id=pc.dataset.purpose;if(S.purpose!==id){S.purpose=id;S.subs=[];prune();const pf=(P(id)||{}).pf;if((pf==='image'||pf==='video')&&S.mode==='direct'){S.mode='meta';toast(t('Görsel/video amacı için Meta talimatlı moda geçildi.','Switched to meta mode for the image/video purpose.'))}}S.example=false;CMDALL=false;render();return}
   if(e.target.closest('[data-drop]')){pickFiles(addFormFiles);return}
   const fa=e.target.closest('[data-fan]');if(fa){analyzeFile(fa.dataset.fan,false);return}
   const fg=e.target.closest('[data-fgen]');if(fg){analyzeFile(fg.dataset.fgen,true);return}
