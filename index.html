@@ -13,7 +13,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<meta name="evodak-build" content="202612011318">
+<meta name="evodak-build" content="202612011348">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -741,7 +741,7 @@ const COLDEF={
     {k:'kullanim',tr:'Kullanıyor muyuz?',en:'Do we use it?',type:'select',opts:()=>['','Evet','Denendi','Hayır'],grp:1},{k:'formGrup',tr:'Formda hedef olarak görünsün',en:'Show as target in the form',type:'multi',opts:()=>Object.keys(FG_LABEL()),lab:v=>FG_LABEL()[v],grp:1},
     {k:'ipucuTr',tr:'Form sözdizimi ipucu (TR)',en:'Form syntax tip (TR)',type:'area',grp:1},{k:'ipucuEn',tr:'Form sözdizimi ipucu (EN)',en:'Form syntax tip (EN)',type:'area',grp:1}]},
   model:{prefix:'m',name:()=>t('Modeller Karşılaştırma','Model Comparison'),title:d=>d.model,
-    fields:[{k:'model',tr:'Yapay Zeka Modeli',en:'AI Model',req:true},{k:'platform',tr:'Bağlı platform',en:'Linked platform',type:'select',opts:()=>['',...platNames()]},{k:'aciklama',tr:'Açıklama',en:'Description',type:'area'},
+    fields:[{k:'model',tr:'Yapay Zeka Modeli',en:'AI Model',req:true},{k:'platform',tr:'Bağlı platform',en:'Linked platform',type:'select',opts:()=>['',...platNames()]},{k:'surum',tr:'Güncel sürüm (son kontrol)',en:'Current version (last checked)',type:'area'},{k:'aciklama',tr:'Açıklama',en:'Description',type:'area'},
     {k:'neZaman',tr:'Ne Zaman Kullanılmalı',en:'When to Use',type:'area'},{k:'alanlar',tr:'Kullanım Alanları',en:'Use Cases',type:'area'},{k:'guclu',tr:'Güçlü Yönleri',en:'Strengths',type:'area'},{k:'zayif',tr:'Zayıf Yönleri',en:'Weaknesses',type:'area'},{k:'ipucu',tr:'Uzman İpucu',en:'Expert Tip',type:'area'}]}
 };
 const FL=f=>isEN()?f.en:f.tr;
@@ -2223,8 +2223,8 @@ RENDER.platform=()=>{
     let body='';
     if(s.tab==='model'){
       const ms=[...DATA.model.entries()].sort((a,b)=>(a[1].sira||0)-(b[1].sira||0));
-      const R=['aciklama','neZaman','alanlar','guclu','zayif','ipucu'].map(k=>COLDEF.model.fields.find(f=>f.k===k));
-      body=loadingOr('model',ms.length?`<div class="dtw"><table class="dt" style="min-width:${220+ms.length*230}px"><thead><tr><th style="width:150px"></th>${ms.map(([i,d])=>`<th data-open="model|${i}" style="cursor:pointer">${esc(d.model)}</th>`).join('')}</tr></thead><tbody>${R.map(f=>`<tr><td><b>${esc(FL(f))}</b></td>${ms.map(([,d])=>`<td style="white-space:pre-wrap">${esc(d[f.k]||'')}</td>`).join('')}</tr>`).join('')}</tbody></table></div><p class="hint">${esc(t('Bilgiler sık değişir; model sürümleri için üreticinin güncel sayfasını kontrol edin.','This changes often; check the vendor’s current page for model versions.'))}</p>`:emptyBox(t('Model yok','No models')));
+      const R=['surum','aciklama','neZaman','alanlar','guclu','zayif','ipucu'].map(k=>COLDEF.model.fields.find(f=>f.k===k));
+      body=loadingOr('model',ms.length?`<div class="dtw"><table class="dt" style="min-width:${220+ms.length*230}px"><thead><tr><th style="width:150px"></th>${ms.map(([i,d])=>`<th data-open="model|${i}" style="cursor:pointer">${esc(d.model)}</th>`).join('')}</tr></thead><tbody>${R.map(f=>`<tr><td><b>${esc(FL(f))}</b></td>${ms.map(([,d])=>`<td style="white-space:pre-wrap">${esc(d[f.k]||'')}</td>`).join('')}</tr>`).join('')}</tbody></table></div><p class="hint">${esc(t('Bilgiler sık değişir; “Güncel sürüm” satırındaki son kontrol tarihine bakın, yeni sürüm için üreticinin sayfasını kontrol edin.','This changes often; see the last-checked date in the “Current version” row and check the vendor’s page for newer versions.'))}</p>`:emptyBox(t('Model yok','No models')));
     }else if(s.tab==='ozet'){
       const g=new Map();DATA.plat.forEach(d=>{const k=d.kat||t('(boş)','(empty)');const o=g.get(k)||{n:0,durum:{},kul:0,ek:0};o.n++;o.durum[d.durum||'—']=(o.durum[d.durum||'—']||0)+1;if(d.kullanim==='Evet')o.kul++;if(d.panelEk)o.ek++;g.set(k,o)});
       const durs=[...new Set([...DATA.plat.values()].map(d=>d.durum||'—'))];

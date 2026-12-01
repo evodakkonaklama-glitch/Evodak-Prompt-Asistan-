@@ -322,7 +322,7 @@ const COLDEF={
     {k:'kullanim',tr:'Kullanıyor muyuz?',en:'Do we use it?',type:'select',opts:()=>['','Evet','Denendi','Hayır'],grp:1},{k:'formGrup',tr:'Formda hedef olarak görünsün',en:'Show as target in the form',type:'multi',opts:()=>Object.keys(FG_LABEL()),lab:v=>FG_LABEL()[v],grp:1},
     {k:'ipucuTr',tr:'Form sözdizimi ipucu (TR)',en:'Form syntax tip (TR)',type:'area',grp:1},{k:'ipucuEn',tr:'Form sözdizimi ipucu (EN)',en:'Form syntax tip (EN)',type:'area',grp:1}]},
   model:{prefix:'m',name:()=>t('Modeller Karşılaştırma','Model Comparison'),title:d=>d.model,
-    fields:[{k:'model',tr:'Yapay Zeka Modeli',en:'AI Model',req:true},{k:'platform',tr:'Bağlı platform',en:'Linked platform',type:'select',opts:()=>['',...platNames()]},{k:'aciklama',tr:'Açıklama',en:'Description',type:'area'},
+    fields:[{k:'model',tr:'Yapay Zeka Modeli',en:'AI Model',req:true},{k:'platform',tr:'Bağlı platform',en:'Linked platform',type:'select',opts:()=>['',...platNames()]},{k:'surum',tr:'Güncel sürüm (son kontrol)',en:'Current version (last checked)',type:'area'},{k:'aciklama',tr:'Açıklama',en:'Description',type:'area'},
     {k:'neZaman',tr:'Ne Zaman Kullanılmalı',en:'When to Use',type:'area'},{k:'alanlar',tr:'Kullanım Alanları',en:'Use Cases',type:'area'},{k:'guclu',tr:'Güçlü Yönleri',en:'Strengths',type:'area'},{k:'zayif',tr:'Zayıf Yönleri',en:'Weaknesses',type:'area'},{k:'ipucu',tr:'Uzman İpucu',en:'Expert Tip',type:'area'}]}
 };
 const FL=f=>isEN()?f.en:f.tr;
