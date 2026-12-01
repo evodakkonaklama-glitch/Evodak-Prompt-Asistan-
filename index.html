@@ -13,7 +13,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<meta name="evodak-build" content="202611101742">
+<meta name="evodak-build" content="202612011207">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -669,7 +669,10 @@ function findCmd(code){const c=trLower(code).trim();if(!c)return null;
   for(const [id,d] of DATA.kod)if(d.kod&&trLower(d.kod).trim()===c)return [id,d];
   for(const [id,d] of DATA.kod){const al=String(d.alias||'').split(/[,;]\s*/).map(x=>trLower(x).trim().split(' ')[0]);if(al.includes(c))return [id,d]}
   return null}
-function cmdCompat(d,targets){const ps=platTokens(d.platform).filter(p=>p!=='Belirtilmemiş');if(!targets||!targets.length||!ps.length)return null;
+function cmdCompat(d,targets){
+  /* Prompt kısayolları prompta anlamıyla birlikte yazılır; her yapay zekâ anlar. Uyarı yalnızca gerçek platform komutları (Slash/CLI, parametre) için. */
+  if(/Kısayol|Kısa Kod/.test(d.tur||''))return null;
+  const ps=platTokens(d.platform).filter(p=>p!=='Belirtilmemiş');if(!targets||!targets.length||!ps.length)return null;
   if(ps.includes(ALL)){const nonLlm=targets.filter(x=>{const p=platByName(x);return p&&!(arr(p.formGrup).includes('llm')||arr(p.formGrup).includes('code'))&&x!==ALL});return nonLlm.length===targets.length?t('Sohbet modelleri için; seçilen hedef: ','For chat models; selected target: ')+targets.join(', '):null}
   if(targets.some(x=>ps.includes(x)))return null;return t('Çalıştığı: ','Works on: ')+ps.join(', ')}
 const pick=(d,tr,en)=>isEN()?(d[en]||d[tr]||''):(d[tr]||d[en]||'');
@@ -1372,6 +1375,21 @@ function cmdChip(id,d,sel,rec){
   const w=cmdCompat(d,targets());const desc=pick(d,'aciklamaTr','aciklamaEn')||pick(d,'baslikTr','baslikEn');
   return `<button type="button" class="chip cmd ${rec?'rec':''}" data-k="komut.g" data-v="${esc(d.kod)}" aria-pressed="${sel.includes(d.kod)}" title="${esc(id+' · '+pick(d,'baslikTr','baslikEn')+(w?' · ⚠ '+w:''))}"><code>${esc(d.kod)}</code><small>${esc(String(desc).slice(0,140))}</small>${w?`<span class="warn">⚠ ${esc(t('Hedefte çalışmayabilir','May not work on the target'))} · ${esc(w)}</span>`:''}</button>`;
 }
+/* Alt görev seçimlerinden anahtar kök çıkarır (ör. "Ürün fotoğrafı" → ürün, fotoğ / product, photo) */
+const SUB_STOP=new Set(['yeni','mevcut','oluşturmak','oluştur','geliştirmek','değiştirmek','yapmak','hazırlamak','için','veya','gibi','create','existing','improve','edit','make','new','with','from']);
+function subTokens(){
+  if(!S.purpose||!S.subs.length)return [];const p=P(S.purpose);const out=new Set();
+  S.subs.forEach(v=>{const o=p.subs.map(sp).find(o=>o.tr===v)||{tr:v,en:''};
+    [o.tr,o.en].join(' ').split(/[^0-9a-zçğıöşü]+/i).map(w=>trLower(w)).filter(w=>w.length>=4&&!SUB_STOP.has(w)).forEach(w=>out.add(w.slice(0,5)))});
+  return [...out]}
+/* Komutun seçilen amaca/alt göreve/hedef yapay zekâya uygunluk puanı */
+function cmdScore(d,toks,tg,rec){
+  let s=0;const hay=trLower([d.kod,d.alias,d.baslikTr,d.baslikEn,d.aciklamaTr,d.aciklamaEn,d.altKat,d.etiket].join(' '));
+  toks.forEach(w=>{if(hay.includes(w))s+=3});
+  if(rec.has('komut§g§'+d.kod))s+=10;
+  if(tg.length){const ps=platTokens(d.platform);if(tg.some(x=>ps.includes(x)))s+=4;else if(!cmdCompat(d,tg))s+=1}
+  if(/Favori/.test(d.durum||''))s+=2;
+  return s}
 function cmdLists(){
   const sel=S.sel['komut.g']||[];const rec=recSet();const tg=targets();
   if(!LOADED.kod)return `<p class="hint"><span class="spin"></span> ${esc(t('Komutlar yükleniyor…','Loading commands…'))}</p>`;
@@ -1392,10 +1410,13 @@ function cmdLists(){
     if(sres.length)h+=`<div class="grp"><span class="gl">${esc(t('Bu sektöre özel','For this sector'))} · ${esc(sec)} (${sres.length})</span><div class="chips">${sres.slice(0,CMDALL?sres.length:24).map(([i,d])=>cmdChip(i,d,sel,false)).join('')}</div></div>`;
   }
   if(S.purpose){
-    const re=PCAT[S.purpose];
-    const res=re?all.filter(([,d])=>re.test((d.anaKat||'')+' '+(d.altKat||''))&&(!sec||d.sektor!==sec)).filter(okc).sort(byNo):[];
+    const re=PCAT[S.purpose];const toks=subTokens();
+    const sc=new Map();
+    const res=re?all.filter(([,d])=>re.test((d.anaKat||'')+' '+(d.altKat||''))&&(!sec||d.sektor!==sec)).filter(okc):[];
+    res.forEach(([i,d])=>sc.set(i,cmdScore(d,toks,tg,rec)));
+    res.sort((a,b)=>sc.get(b[0])-sc.get(a[0])||byNo(a,b));
     const lim=CMDALL?res.length:24;
-    h+=`<div class="grp"><span class="gl">${esc(t('Bu amaca özel','For this purpose'))} (${res.length})</span><div class="chips">${res.slice(0,lim).map(([i,d])=>cmdChip(i,d,sel,rec.has('komut§g§'+d.kod))).join('')}</div>${res.length>lim?`<button class="btn sm" type="button" data-cmdall>${esc(t('Tümünü göster','Show all'))} (${res.length})</button>`:''}</div>`;
+    h+=`<div class="grp"><span class="gl">${esc(toks.length?t('Bu amaca ve alt göreve en uygun','Best match for this purpose and sub-task'):t('Bu amaca özel','For this purpose'))} (${res.length})</span><div class="chips">${res.slice(0,lim).map(([i,d])=>cmdChip(i,d,sel,rec.has('komut§g§'+d.kod))).join('')}</div>${res.length>lim?`<button class="btn sm" type="button" data-cmdall>${esc(t('Tümünü göster','Show all'))} (${res.length})</button>`:''}</div>`;
   }
   const gen=GENERAL_CMDS.map(c=>findCmd(c)).filter(Boolean).filter(okc);
   if(gen.length)h+=`<div class="grp"><span class="gl">${esc(t('Genel','General'))}</span><div class="chips">${gen.map(([i,d])=>cmdChip(i,d,sel,rec.has('komut§g§'+d.kod))).join('')}</div></div>`;

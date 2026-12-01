@@ -250,7 +250,10 @@ function findCmd(code){const c=trLower(code).trim();if(!c)return null;
   for(const [id,d] of DATA.kod)if(d.kod&&trLower(d.kod).trim()===c)return [id,d];
   for(const [id,d] of DATA.kod){const al=String(d.alias||'').split(/[,;]\s*/).map(x=>trLower(x).trim().split(' ')[0]);if(al.includes(c))return [id,d]}
   return null}
-function cmdCompat(d,targets){const ps=platTokens(d.platform).filter(p=>p!=='Belirtilmemiş');if(!targets||!targets.length||!ps.length)return null;
+function cmdCompat(d,targets){
+  /* Prompt kısayolları prompta anlamıyla birlikte yazılır; her yapay zekâ anlar. Uyarı yalnızca gerçek platform komutları (Slash/CLI, parametre) için. */
+  if(/Kısayol|Kısa Kod/.test(d.tur||''))return null;
+  const ps=platTokens(d.platform).filter(p=>p!=='Belirtilmemiş');if(!targets||!targets.length||!ps.length)return null;
   if(ps.includes(ALL)){const nonLlm=targets.filter(x=>{const p=platByName(x);return p&&!(arr(p.formGrup).includes('llm')||arr(p.formGrup).includes('code'))&&x!==ALL});return nonLlm.length===targets.length?t('Sohbet modelleri için; seçilen hedef: ','For chat models; selected target: ')+targets.join(', '):null}
   if(targets.some(x=>ps.includes(x)))return null;return t('Çalıştığı: ','Works on: ')+ps.join(', ')}
 const pick=(d,tr,en)=>isEN()?(d[en]||d[tr]||''):(d[tr]||d[en]||'');
