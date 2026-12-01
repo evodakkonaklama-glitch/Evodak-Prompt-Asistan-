@@ -10810,5 +10810,6 @@
 {"id":"L202611301249440252","at":"2026-11-30T12:49:44.000Z","by":"Claude","col":"kod","docId":"PR-3562","action":"düzenle","title":"/outdooruse","changes":{"cikti":["","Dış mekânda ürün görseli"]},"note":"Claude sohbetinden · İngilizce alan tamamlama"},
 {"id":"L202611301249440253","at":"2026-11-30T12:49:44.000Z","by":"Claude","col":"kod","docId":"PR-3564","action":"düzenle","title":"/packagingdesign","changes":{"cikti":["","Ambalaj görseli"]},"note":"Claude sohbetinden · İngilizce alan tamamlama"},
 {"id":"L202611301249440254","at":"2026-11-30T12:49:44.000Z","by":"Claude","col":"kod","docId":"PR-3565","action":"düzenle","title":"/packedtogo","changes":{"cikti":["","Gönderime hazır paket görseli"]},"note":"Claude sohbetinden · İngilizce alan tamamlama"},
-{"id":"L202611301249440255","at":"2026-11-30T12:49:44.000Z","by":"Claude","col":"kod","docId":"PR-3566","action":"düzenle","title":"/perfumebottle","changes":{"cikti":["","Parfüm etiketi"]},"note":"Claude sohbetinden · İngilizce alan tamamlama"}
+{"id":"L202611301249440255","at":"2026-11-30T12:49:44.000Z","by":"Claude","col":"kod","docId":"PR-3566","action":"düzenle","title":"/perfumebottle","changes":{"cikti":["","Parfüm etiketi"]},"note":"Claude sohbetinden · İngilizce alan tamamlama"},
+{"id":"L202611301249440256","at":"2026-11-30T12:49:44.000Z","by":"Claude","col":"kod","docId":"PR-3567","action":"düzenle","title":"/pillbottle","changes":{"cikti":["","İlaç etiketi"]},"note":"Claude sohbetinden · İngilizce alan tamamlama"}
 ]
