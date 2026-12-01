@@ -477,10 +477,11 @@ function saveFormRecord(draft){
     <p class="hint" style="margin:0">${esc(t('Kayıt yeri: 3 · Kayıtlı Promptlar. ','Saved to: 3 · Saved Prompts. '))}${esc(prev?t(`Yeni revizyon (Rev.${String((prev.revNo||1)+1).padStart(2,'0')}) olarak saklanır; önceki hali silinmez.`,`Stored as a new revision (Rev.${String((prev.revNo||1)+1).padStart(2,'0')}); the previous one is kept.`):t('İlk revizyon (Rev.01) olarak saklanır.','Stored as the first revision (Rev.01).'))}${!draft&&S.ai&&S.ai.prompt?esc(t(' AI ile üretilen nihai prompt da ayrı kayıt olarak eklenip bu ön prompta bağlanır.',' The AI-generated final prompt is added as a separate linked record.')):''}</p>`,
     onOk:async host=>{
       const title=$('#svT',host).value.trim()||def;
+      if(prev&&String(prev.metin||'')===String(lastText||'')&&title===prev.baslik&&!(!draft&&S.ai&&S.ai.prompt)){toast(t('Değişiklik yok; yeni revizyon açılmadı.','No changes; no new revision was created.'),4000);return}
       const plats=(S.sel['platform.g']||[]).map(x=>{const p=platByName(x);return p?p.ad:null}).filter(Boolean);
       const dil=[...new Set((S.sel['dil.g']||[]).flatMap(x=>arr(DIL_MAP[x]||[])))];
       const revNo=prev?(prev.revNo||1)+1:1;
-      const base={konu:(S.txt['konu.konu']||S.meta.proj||'').trim(),kategori:S.purpose||'',platform:plats,dil,kaynakDosya:(S.files||[]).map(f=>f.name).join(', '),revNo,oncekiRev:prev?S.recordId:'',favori:false,sonuc:'',sonucNot:'',sonKullanim:''};
+      const base={konu:(S.meta.proj||S.txt['konu.konu']||'').trim().slice(0,200),kategori:S.purpose||'',platform:plats,dil,kaynakDosya:(S.files||[]).map(f=>f.name).join(', '),revNo,oncekiRev:prev?S.recordId:'',favori:false,sonuc:'',sonucNot:'',sonKullanim:''};
       const idF=uid('g');const items=[];const hasAi=!draft&&S.ai&&S.ai.prompt;const idN=hasAi?uid('g'):null;
       items.push({id:idF,data:Object.assign({},base,{baslik:title,tur:'Ön prompt formu',durum:draft?'Taslak':'Tamam',metin:lastText,formState:formStateJson(),bagli:idN?[idN]:[],
         kullanimNotu:S.mode==='meta'?'Meta form + üretim talimatı: sohbet yapay zekâsına yapıştırın; hedef platform için nihai promptu yazar.':'Doğrudan prompt: hedef yapay zekâya yapıştırın.',not:'Evodak Ön Prompt Hazırlama Formu ile oluşturuldu'+(prev?` (önceki revizyon: ${S.recordId}).`:'.')})});
