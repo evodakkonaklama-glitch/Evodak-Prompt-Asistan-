@@ -150,7 +150,9 @@ function emptyTitles(){return visibleMods().filter(willAiFill).map(m=>M[m].t[L()
 function targets(){return (S.sel['platform.g']||[]).filter(x=>x!==AI&&!/^Birden fazla|^Platform bağımsız/.test(x))}
 function cmdChip(id,d,sel,rec){
   const w=cmdCompat(d,targets());const desc=pick(d,'aciklamaTr','aciklamaEn')||pick(d,'baslikTr','baslikEn');
-  return `<button type="button" class="chip cmd ${rec?'rec':''}" data-k="komut.g" data-v="${esc(d.kod)}" aria-pressed="${sel.includes(d.kod)}" title="${esc(id+' · '+pick(d,'baslikTr','baslikEn')+(w?' · ⚠ '+w:''))}"><code>${esc(d.kod)}</code><small>${esc(String(desc).slice(0,140))}</small>${w?`<span class="warn">⚠ ${esc(t('Hedefte çalışmayabilir','May not work on the target'))} · ${esc(w)}</span>`:''}</button>`;
+  /* G5, V2, P41 gibi kodlar Uygulama Rehberi adımlarıdır; komutla karışmasın diye EVO- önekiyle ve etiketle gösterilir */
+  const guide=/^[A-Z]{1,3}\d{1,2}$/.test(String(d.kod||''));
+  return `<button type="button" class="chip cmd ${rec?'rec':''}" data-k="komut.g" data-v="${esc(d.kod)}" aria-pressed="${sel.includes(d.kod)}" title="${esc(id+' · '+pick(d,'baslikTr','baslikEn')+(w?' · ⚠ '+w:''))}"><code>${esc(guide?'EVO-'+d.kod:d.kod)}</code><small>${guide?`<b>${esc(t('Rehber adımı','Guide step'))}</b> · `:''}${esc(String(desc).slice(0,140))}</small>${w?`<span class="warn">⚠ ${esc(t('Hedefte çalışmayabilir','May not work on the target'))} · ${esc(w)}</span>`:''}</button>`;
 }
 /* Alt görev seçimlerinden anahtar kök çıkarır (ör. "Ürün fotoğrafı" → ürün, fotoğ / product, photo) */
 const SUB_STOP=new Set(['yeni','mevcut','oluşturmak','oluştur','geliştirmek','değiştirmek','yapmak','hazırlamak','için','veya','gibi','create','existing','improve','edit','make','new','with','from']);
