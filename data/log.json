@@ -1,5 +1,4 @@
 [
-{"id":"L202611301255230038","at":"2026-11-30T12:55:23.000Z","by":"Claude","col":"kod","docId":"PR-8160","action":"düzenle","title":"surreal-design","changes":{"cikti":["","Sürreal tasarım"]},"note":"Claude sohbetinden · İngilizce alan tamamlama"},
 {"id":"L202611301255230039","at":"2026-11-30T12:55:23.000Z","by":"Claude","col":"kod","docId":"PR-8162","action":"düzenle","title":"swiss-design","changes":{"cikti":["","İsviçre stili tasarım"]},"note":"Claude sohbetinden · İngilizce alan tamamlama"},
 {"id":"L202611301255230040","at":"2026-11-30T12:55:23.000Z","by":"Claude","col":"kod","docId":"PR-8195","action":"düzenle","title":"upscale-image","changes":{"cikti":["","Yüksek çözünürlüklü görsel"]},"note":"Claude sohbetinden · İngilizce alan tamamlama"},
 {"id":"L202611301255230041","at":"2026-11-30T12:55:23.000Z","by":"Claude","col":"kod","docId":"PR-8199","action":"düzenle","title":"vector-art","changes":{"cikti":["","Vektör sanat görsel"]},"note":"Claude sohbetinden · İngilizce alan tamamlama"},
@@ -2998,5 +2997,6 @@
 {"id":"L20261201130536PR-3775","at":"2026-12-01T10:05:36Z","by":"Claude","col":"kod","docId":"PR-3775","action":"düzenle","title":"/infographic-builder","changes":{"metinTr":["Turn text into infographics","Metni infografiğe dönüştür"]},"note":"Claude sohbetinden · eksik alan tamamlandı"},
 {"id":"L20261201130536PR-3776","at":"2026-12-01T10:05:36Z","by":"Claude","col":"kod","docId":"PR-3776","action":"düzenle","title":"pdf","changes":{"metinTr":["read, merge, and fill PDFs","PDF'leri oku, birleştir ve doldur"]},"note":"Claude sohbetinden · eksik alan tamamlandı"},
 {"id":"L20261201130536PR-3777","at":"2026-12-01T10:05:36Z","by":"Claude","col":"kod","docId":"PR-3777","action":"düzenle","title":"pptx","changes":{"metinTr":["build PowerPoint decks","PowerPoint sunumları hazırla"]},"note":"Claude sohbetinden · eksik alan tamamlandı"},
-{"id":"L20261201130536PR-3778","at":"2026-12-01T10:05:36Z","by":"Claude","col":"kod","docId":"PR-3778","action":"düzenle","title":"/xlsx","changes":{"metinTr":["Fix and build spreadsheets","Tabloları düzelt ve oluştur"]},"note":"Claude sohbetinden · eksik alan tamamlandı"}
+{"id":"L20261201130536PR-3778","at":"2026-12-01T10:05:36Z","by":"Claude","col":"kod","docId":"PR-3778","action":"düzenle","title":"/xlsx","changes":{"metinTr":["Fix and build spreadsheets","Tabloları düzelt ve oluştur"]},"note":"Claude sohbetinden · eksik alan tamamlandı"},
+{"id":"L20261201130546PR-1710","at":"2026-12-01T10:05:46Z","by":"Claude","col":"kod","docId":"PR-1710","action":"düzenle","title":"/METAPHOR [concept]","changes":{"metinTr":["a metaphor","Bir metafor"]},"note":"Claude sohbetinden · eksik alan tamamlandı"}
 ]
