@@ -531,7 +531,7 @@ function formClick(e){
   if(ch){
     const k=ch.dataset.k,v=ch.dataset.v;
     if(k==='__sub'){S.subs=S.subs.includes(v)?S.subs.filter(x=>x!==v):[...S.subs,v];S.example=false;ch.setAttribute('aria-pressed',S.subs.includes(v));
-      const c=$('#s_purpose .cmdline');c.textContent=(L()?'Main purpose: ':'Ana kullanım amacı: ')+purposeLine();c.classList.remove('empty');updateOut();return}
+      const c=$('#s_purpose .cmdline');c.textContent=(L()?'Main purpose: ':'Ana kullanım amacı: ')+purposeLine();c.classList.remove('empty');CMDALL=false;const cl=$('#cmdlists');if(cl)cl.innerHTML=cmdLists();updateOut();return}
     const {mod,g}=findGroup(k);if(!g)return;let cur=S.sel[k]||[];
     if(g.type==='single'){cur=cur.includes(v)?[]:[v]}
     else if(v===AI){cur=cur.includes(AI)?[]:[AI]}
