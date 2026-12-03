@@ -84,13 +84,28 @@ const STATE={online:false,source:'',cachedAt:null,syncing:false};
 const listeners=[];const onData=f=>listeners.push(f);
 let notifyT;const pending=new Set();
 function notify(col){pending.add(col);clearTimeout(notifyT);notifyT=setTimeout(()=>{const cs=[...pending];pending.clear();listeners.forEach(f=>{try{f(cs)}catch(e){console.error(e)}})},40)}
+/* Parçalı depolama: büyük koleksiyonlar (şimdilik yalnız kod) alt kategori koduna göre
+   data/<col>/<Kxx.yy>.json dosyalarına bölünür (kodu olmayanlar K00). Kaydederken yalnızca değişen parça yazılır. */
+const SHARDED={kod:r=>{const m=String(r&&r.altKat||'').match(/^(K\d\d\.\d\d)\b/);return m?m[1]:'K00'}};
+const SHARDS={};
+const idNum=id=>{const m=String(id).match(/(\d+)/);return m?Number(m[1]):0};
+const byIdOrder=(a,b)=>idNum(a.id)-idNum(b.id)||String(a.id).localeCompare(String(b.id));
+function groupShards(col,list){const g={};list.forEach(r=>{const k=SHARDED[col](r);(g[k]||(g[k]=[])).push(r)});return g}
+/* Boş alanlar dosyaya yazılmaz; okurken her kayıt, koleksiyonda görülen tüm alanlarla '' olarak tamamlanır. */
+function fillBlank(col,list){
+  const keys=new Set();(COLDEF[col]&&COLDEF[col].fields||[]).forEach(f=>{if(f.k&&!f.virt&&!String(f.k).startsWith('_'))keys.add(f.k)});
+  list.forEach(r=>{for(const k in r)keys.add(k)});
+  const ks=[...keys];list.forEach(r=>{for(const k of ks)if(!(k in r))r[k]=''});return list}
 function setCol(col,v){
   if(col==='log'){LOGARR=Array.isArray(v)?v:[];LOG=LOGARR.slice().reverse();LOADED.log=true;return}
   if(col in META){META[col]=Object.assign(META[col],v||{});LOADED[col]=true;return}
-  DATA[col]=new Map(arr(v).map(r=>[r.id,r]));LOADED[col]=true;
+  DATA[col]=new Map(fillBlank(col,arr(v)).map(r=>[r.id,r]));LOADED[col]=true;
 }
+function mergeShards(col){const all=[];Object.keys(SHARDS[col]).forEach(k=>all.push(...SHARDS[col][k]));all.sort(byIdOrder);setCol(col,all)}
 const colArray=col=>col==='log'?LOGARR:(col in META)?META[col]:[...DATA[col].values()];
-const serialize=v=>Array.isArray(v)?'[\n'+v.map(x=>JSON.stringify(x)).join(',\n')+'\n]\n':JSON.stringify(v,null,1)+'\n';
+const stripBlank=r=>{if(!r||typeof r!=='object'||Array.isArray(r))return r;const o={};for(const k in r){const x=r[k];if(x===''||x===null||x===undefined)continue;o[k]=x}return o};
+const serialize=(v,strip)=>Array.isArray(v)?'[\n'+v.map(x=>JSON.stringify(strip?stripBlank(x):x)).join(',\n')+'\n]\n':JSON.stringify(v,null,1)+'\n';
+const serCol=(col,v)=>serialize(v,LISTCOLS.includes(col));
 
 const GH={owner:'evodakkonaklama-glitch',repo:'Evodak-Prompt-Asistan-',branch:'main',head:null,shas:{},user:'',canPush:false,priv:false,
   base(){return `/repos/${this.owner}/${this.repo}`},
@@ -103,17 +118,19 @@ const GH={owner:'evodakkonaklama-glitch',repo:'Evodak-Prompt-Asistan-',branch:'m
     return opt.raw?r.text():r.json();
   },
   async headSha(){return (await this.req(this.base()+'/git/ref/heads/'+this.branch)).object.sha},
-  async treeOf(commitSha){const c=await this.req(this.base()+'/git/commits/'+commitSha);const tr=await this.req(this.base()+'/git/trees/'+c.tree.sha+'?recursive=1');const m={};tr.tree.forEach(e=>{const mm=e.path.match(/^data\/(\w+)\.json$/);if(mm)m[mm[1]]=e.sha});return {tree:c.tree.sha,shas:m}},
+  async treeOf(commitSha){const c=await this.req(this.base()+'/git/commits/'+commitSha);const tr=await this.req(this.base()+'/git/trees/'+c.tree.sha+'?recursive=1');const m={};tr.tree.forEach(e=>{const mm=e.type==='blob'&&e.path.match(/^data\/((?:\w+\/)?[\w.-]+)\.json$/);if(mm)m[mm[1]]=e.sha});return {tree:c.tree.sha,shas:m}},
   async blob(sha){return JSON.parse(await this.req(this.base()+'/git/blobs/'+sha,{headers:{Accept:'application/vnd.github.raw'},raw:true}))},
-  async raw(col){const r=await fetch(`https://raw.githubusercontent.com/${this.owner}/${this.repo}/${this.branch}/data/${col}.json?v=${now()}`,{cache:'no-store'});if(!r.ok){const e=new Error('raw '+r.status);e.status=r.status;throw e}return r.json()},
+  async raw(unit){const r=await fetch(`https://raw.githubusercontent.com/${this.owner}/${this.repo}/${this.branch}/data/${unit}.json?v=${now()}`,{cache:'no-store'});if(!r.ok){const e=new Error('raw '+r.status);e.status=r.status;throw e}return r.json()},
+  /* Belirli bir commit'teki dosya: adres değişmez, bu yüzden tarayıcı önbelleği güvenle kullanılabilir ve API kotası harcanmaz. */
+  async rawAt(commitSha,unit){const r=await fetch(`https://raw.githubusercontent.com/${this.owner}/${this.repo}/${commitSha}/data/${unit}.json`);if(!r.ok){const e=new Error('raw '+r.status);e.status=r.status;throw e}return r.json()},
   async whoami(){
     if(!CFG.token){this.user='';this.canPush=false;return}
     const u=await this.req('/user');this.user=u.login;
     const rp=await this.req(this.base());this.canPush=!!(rp.permissions&&rp.permissions.push);this.priv=!!rp.private;
   }
 };
-async function cacheSave(){const o={at:now(),head:GH.head,shas:GH.shas};COLS.forEach(c=>o[c]=colArray(c));await IDB.set('cache',o)}
-async function cacheLoad(){const o=await IDB.get('cache');if(!o)return false;COLS.forEach(c=>{if(o[c]!==undefined)setCol(c,o[c])});STATE.cachedAt=o.at;GH.shas=o.shas||{};return true}
+async function cacheSave(){const o={v:2,at:now(),head:GH.head,shas:GH.shas};COLS.forEach(c=>{if(SHARDED[c]&&SHARDS[c])o['shards:'+c]=SHARDS[c];else o[c]=colArray(c)});await IDB.set('cache',o)}
+async function cacheLoad(){const o=await IDB.get('cache');if(!o)return false;COLS.forEach(c=>{if(SHARDED[c]&&o['shards:'+c]){SHARDS[c]=o['shards:'+c];mergeShards(c)}else if(o[c]!==undefined)setCol(c,o[c])});STATE.cachedAt=o.at;GH.shas=o.shas||{};if(o.v===2)GH.head=o.head||null;return true}
 const canWrite=()=>!!(CFG.token&&GH.canPush&&STATE.online);
 
 function setConn(cls,txt){const c=$('#conn');c.className='conn '+cls;c.querySelector('span').textContent=txt}
@@ -124,24 +141,50 @@ function connState(){
   if(CFG.token&&!GH.canPush)return setConn('ro',t('Salt okunur (yazma izni yok)','Read-only (no write access)'));
   setConn('ro',t('Salt okunur · kaydetmek için bağlanın','Read-only · connect to save'));
 }
+/* Bir koleksiyonu ağaçtaki sha'lara göre yükler; yalnızca değişen dosyalar indirilir. get(unit,sha) dosyayı getirir. */
+async function loadCol(col,shas,force,get){
+  if(SHARDED[col]){
+    const units=Object.keys(shas).filter(u=>u.startsWith(col+'/'));
+    if(units.length){
+      if(!SHARDS[col])SHARDS[col]={};
+      const sh=SHARDS[col];let changed=force||!LOADED[col];
+      Object.keys(sh).forEach(k=>{if(!units.includes(col+'/'+k)){delete sh[k];changed=true}});
+      await Promise.all(units.map(async u=>{const k=u.slice(col.length+1);if(!force&&sh[k]&&shas[u]===GH.shas[u])return;sh[k]=arr(await get(u,shas[u]));changed=true}));
+      if(changed)mergeShards(col);return;
+    }
+    SHARDS[col]=null;
+  }
+  if(!force&&shas[col]&&shas[col]===GH.shas[col]&&LOADED[col])return;
+  if(!shas[col]){setCol(col,col in META?{}:[]);return}
+  setCol(col,await get(col,shas[col]));
+}
+/* Anahtarsız ve API'ye ulaşılamadığında: dosyaları dal adıyla indir (parça listesi index.json'dan). */
+async function loadAllRaw(){
+  let parts={};try{parts=(await GH.raw('index')).parcalar||{}}catch(e){}
+  await Promise.all(COLS.map(async col=>{
+    if(SHARDED[col]){
+      const ks=parts[col]||[];
+      const got={};await Promise.all(ks.map(async k=>{try{got[k]=arr(await GH.raw(col+'/'+k))}catch(e){if(e.status!==404)throw e}}));
+      if(Object.keys(got).length){SHARDS[col]=got;mergeShards(col);return}
+      SHARDS[col]=null;
+    }
+    try{setCol(col,await GH.raw(col))}catch(e){if(e.status===404&&col!=='log')throw e;setCol(col,col in META?{}:[])}
+  }));
+}
 async function loadAll(force){
   STATE.syncing=false;setConn('',t('Yükleniyor…','Loading…'));
   try{
-    if(CFG.token){
-      if(!GH.user)await GH.whoami();
+    let viaApi=false;
+    try{
+      if(CFG.token&&!GH.user)await GH.whoami();
       const head=await GH.headSha();
       if(!force&&head===GH.head&&COLS.every(c=>LOADED[c])){STATE.online=true;connState();return false}
       const {shas}=await GH.treeOf(head);
-      await Promise.all(COLS.map(async col=>{
-        if(!force&&shas[col]&&shas[col]===GH.shas[col]&&LOADED[col])return;
-        if(!shas[col]){setCol(col,col in META?{}:[]);return}
-        setCol(col,await GH.blob(shas[col]));
-      }));
-      GH.head=head;GH.shas=shas;STATE.source='api';
-    }else{
-      await Promise.all(COLS.map(async col=>{try{setCol(col,await GH.raw(col))}catch(e){if(e.status===404&&col!=='log')throw e;setCol(col,col in META?{}:[])}}));
-      STATE.source='raw';
-    }
+      const get=CFG.token?(u,sha)=>GH.blob(sha):(u)=>GH.rawAt(head,u);
+      await Promise.all(COLS.map(col=>loadCol(col,shas,force,get)));
+      GH.head=head;GH.shas=shas;STATE.source=CFG.token?'api':'raw';viaApi=true;
+    }catch(e){if(CFG.token)throw e;console.warn('API yok, ham dosyalara geçiliyor',e)}
+    if(!viaApi){await loadAllRaw();GH.head=null;GH.shas={};STATE.source='raw'}
     STATE.online=true;STATE.cachedAt=now();cacheSave();connState();notify('*');return true;
   }catch(e){
     console.warn(e);STATE.online=false;
@@ -154,31 +197,51 @@ async function loadAll(force){
 async function poll(){if(document.hidden||STATE.syncing||!CFG.token)return;try{const h=await GH.headSha();if(h!==GH.head){await loadAll(false)}else if(!STATE.online){STATE.online=true;connState()}}catch(e){}}
 setInterval(poll,45000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)poll()});
 
-/* Tek commit: koleksiyon + log */
+/* Tek commit: koleksiyon (parçalıysa yalnız değişen parçalar) + log.
+   Günlük 3500'ü aşınca en eski kayıtlar log-arsiv.json'a taşınır, panelde son 3000 kalır. */
+const LOG_KEEP=3000,LOG_MAX=3500;
 async function commitChange(col,mutate,logEntries,message){
   if(!CFG.token)throw new Error(t('Kaydetmek için Ayarlar’dan GitHub bağlantısı kurun.','Connect GitHub in Settings to save.'));
   if(!GH.canPush)throw new Error(t('Bu GitHub hesabının depoya yazma izni yok.','This GitHub account cannot write to the repository.'));
   STATE.syncing=true;connState();
+  const get=(u,sha)=>GH.blob(sha);
   try{
     for(let attempt=0;attempt<4;attempt++){
       const head=await GH.headSha();
-      if(head!==GH.head){
+      if(head!==GH.head||!Object.keys(GH.shas).length){
         const {shas}=await GH.treeOf(head);
-        for(const c of [col,'log']){if(shas[c]&&shas[c]!==GH.shas[c])setCol(c,await GH.blob(shas[c]))}
+        await loadCol(col,shas,false,get);await loadCol('log',shas,false,get);
         GH.head=head;GH.shas=shas;notify(col);
       }
       const cm=await GH.req(GH.base()+'/git/commits/'+head);
       const next=mutate(clone(colArray(col)));
-      const nextLog=[...LOGARR,...logEntries].slice(-3000);
-      const tree=await GH.req(GH.base()+'/git/trees',{method:'POST',body:{base_tree:cm.tree.sha,tree:[
-        {path:`data/${col}.json`,mode:'100644',type:'blob',content:serialize(next)},
-        {path:'data/log.json',mode:'100644',type:'blob',content:serialize(nextLog)}]}});
+      const files=[];let nextShards=null;
+      if(SHARDED[col]&&SHARDS[col]){
+        nextShards=groupShards(col,next);const prev=SHARDS[col];
+        new Set([...Object.keys(prev),...Object.keys(nextShards)]).forEach(k=>{
+          const a=nextShards[k]||[];const s=serCol(col,a);
+          if(s===serCol(col,prev[k]||[]))return;
+          files.push(a.length?{path:`data/${col}/${k}.json`,mode:'100644',type:'blob',content:s}:{path:`data/${col}/${k}.json`,mode:'100644',type:'blob',sha:null});
+        });
+        Object.keys(nextShards).forEach(k=>{if(!nextShards[k].length)delete nextShards[k]});
+        const ka=Object.keys(nextShards).sort(),kb=Object.keys(prev).sort();
+        if(ka.join()!==kb.join()){const ix=GH.shas.index?await GH.blob(GH.shas.index):{};ix.parcalar=Object.assign({},ix.parcalar,{[col]:ka});files.push({path:'data/index.json',mode:'100644',type:'blob',content:serialize(ix)})}
+      }else files.push({path:`data/${col}.json`,mode:'100644',type:'blob',content:serCol(col,next)});
+      let nextLog=[...LOGARR,...logEntries];
+      if(nextLog.length>LOG_MAX){
+        const over=nextLog.slice(0,nextLog.length-LOG_KEEP);nextLog=nextLog.slice(-LOG_KEEP);
+        const ars=GH.shas['log-arsiv']?arr(await GH.blob(GH.shas['log-arsiv'])):[];
+        files.push({path:'data/log-arsiv.json',mode:'100644',type:'blob',content:serialize(ars.concat(over))});
+      }
+      files.push({path:'data/log.json',mode:'100644',type:'blob',content:serialize(nextLog)});
+      const tree=await GH.req(GH.base()+'/git/trees',{method:'POST',body:{base_tree:cm.tree.sha,tree:files}});
       const nc=await GH.req(GH.base()+'/git/commits',{method:'POST',body:{message,tree:tree.sha,parents:[head]}});
       try{await GH.req(GH.base()+'/git/refs/heads/'+GH.branch,{method:'PATCH',body:{sha:nc.sha,force:false}})}
       catch(e){if(e.status===422||e.status===409)continue;throw e}
-      setCol(col,next);setCol('log',nextLog);GH.head=nc.sha;
+      if(nextShards){SHARDS[col]=nextShards;mergeShards(col)}else setCol(col,next);
+      setCol('log',nextLog);GH.head=nc.sha;
       GH.treeOf(nc.sha).then(r=>{if(GH.head===nc.sha){GH.shas=r.shas;cacheSave()}}).catch(()=>{});
-      notify(col);notify('log');return next;
+      notify(col);notify('log');return colArray(col);
     }
     throw new Error(t('Aynı anda başka bir kayıt yapıldı; lütfen tekrar deneyin.','Someone else saved at the same time; please try again.'));
   }finally{STATE.syncing=false;connState()}
@@ -231,7 +294,9 @@ const ALL="Genel (Tüm AI'lar)";
 const PALIAS={'claude':'Claude (Anthropic)','gemini':'Gemini (Google)','google gemini':'Gemini (Google)','grok':'Grok (xAI)','copilot':'Microsoft Copilot','openai chatgpt':'ChatGPT',"genel (tüm llm'ler)":ALL,"tüm llm'ler":ALL,'genel':ALL,'bilinmeyen':'Belirtilmemiş','leonardo ai':'Leonardo.ai'};
 const platList=()=>[...DATA.plat.values()];
 function platByName(n){if(!n)return null;const k=trLower(n).trim();const a=PALIAS[k]||n;return platList().find(p=>trLower(p.ad)===trLower(a))||null}
-function platTokens(v){const out=[];arr(v).forEach(s=>String(s).split(/\s*(?:&|\/|,|\+)\s*/).forEach(x=>{x=x.trim();if(!x)return;const p=platByName(x);out.push(p?p.ad:x)}));return [...new Set(out)]}
+const PTC=new Map();let PTC_PLAT=null;
+function platTokens(v){if(typeof v==='string'){if(PTC_PLAT!==DATA.plat){PTC.clear();PTC_PLAT=DATA.plat}let c=PTC.get(v);if(!c){c=platTokens0(v);PTC.set(v,c)}return c.slice()}return platTokens0(v)}
+function platTokens0(v){const out=[];arr(v).forEach(s=>String(s).split(/\s*(?:&|\/|,|\+)\s*/).forEach(x=>{x=x.trim();if(!x)return;const p=platByName(x);out.push(p?p.ad:x)}));return [...new Set(out)]}
 const platNames=()=>platList().map(p=>p.ad).sort((a,b)=>a===ALL?-1:b===ALL?1:a.localeCompare(b,'tr'));
 function usageOf(name){const has=v=>platTokens(v).includes(name);return {k:[...DATA.kod.entries()].filter(([,d])=>has(d.platform)),u:[...DATA.uzun.entries()].filter(([,d])=>has(d.platform)),g:[...DATA.gecmis.entries()].filter(([,d])=>has(d.platform))}}
 
@@ -458,7 +523,12 @@ const VS={};
 function vstate(k,def){if(!VS[k])VS[k]=Object.assign({q:'',limit:80,f:{},sort:null},def||{},LS.get('evd-vs-'+k,{}));return VS[k]}
 const persistVS=k=>{const s=VS[k];LS.set('evd-vs-'+k,{f:s.f,tab:s.tab,view:s.view,sort:s.sort,cols:s.cols})};
 function selectHtml(id,label,opts,val){return `<select data-flt="${id}" aria-label="${esc(label)}"><option value="">${esc(label)}: ${esc(t('tümü','all'))}</option>${opts.map(o=>{const [v,l]=Array.isArray(o)?o:[o,o];return `<option value="${esc(v)}" ${String(v)===String(val??'')?'selected':''}>${esc(l)}</option>`}).join('')}</select>`}
-function matches(d,q,keys){if(!q)return true;const n=norm(q);return keys.some(k=>norm(Array.isArray(d[k])?d[k].join(' '):d[k]).includes(n))}
+/* Arama dizini: her kaydın aranan alanları bir kez normalize edilir ve kayıt nesnesine bağlı tutulur.
+   Kayıt düzenlenince yeni nesne oluştuğu için dizin kendiliğinden yenilenir. */
+const HAY=new WeakMap();
+function hay(d,keys){let m=HAY.get(d);if(!m){m=new Map();HAY.set(d,m)}const sig=keys.join('|');let h=m.get(sig);if(h===undefined){h=keys.map(k=>norm(Array.isArray(d[k])?d[k].join(' '):d[k])).join('\u0001');m.set(sig,h)}return h}
+let lastQ='',lastN='';
+function matches(d,q,keys){if(!q)return true;if(q!==lastQ){lastQ=q;lastN=norm(q)}return hay(d,keys).includes(lastN)}
 function loadingOr(col,html){if(!LOADED[col])return `<div class="empty"><span class="spin"></span> ${esc(t('Kayıtlar yükleniyor…','Loading records…'))}</div>`;return html}
 const debMap=new Map();function deb(fn){clearTimeout(debMap.get(fn));debMap.set(fn,setTimeout(fn,170))}
 function keepFocus(root,fn){const a=document.activeElement;const sel=a&&a.dataset&&a.dataset.q!==undefined&&root.contains(a);const pos=sel?a.selectionStart:null;fn();if(sel){const i=root.querySelector('[data-q]');if(i){i.focus();try{i.setSelectionRange(pos,pos)}catch(e){}}}}
@@ -467,10 +537,11 @@ function bindList(root,key,rerender){
   root.onchange=e=>{const x=e.target;const s=vstate(key);if(x.dataset.flt){s.f[x.dataset.flt]=x.value;s.limit=80;persistVS(key);rerender()}if(x.dataset.tgl){s.f[x.dataset.tgl]=x.checked;persistVS(key);rerender()}};
 }
 document.addEventListener('click',e=>{const m=e.target.closest('[data-more]');if(m){vstate(m.dataset.more).limit+=120;(RENDER[CUR]||(()=>{}))({})}});
+const COLL=new Intl.Collator('tr',{numeric:true});
 /* Veri tablosu: Excel görünümü (bilgisayar) */
 function dataTable(key,col,rows,cols,opts={}){
   const s=vstate(key);const sorted=rows.slice();
-  if(s.sort){const f=cols.find(c=>c.k===s.sort.k);if(f){const val=d=>f.virt?f.virt(d):d[f.k];sorted.sort((a,b)=>{const x=val(a[1]),y=val(b[1]);const r=(typeof x==='number'&&typeof y==='number')?x-y:String(x??'').localeCompare(String(y??''),'tr',{numeric:true});return s.sort.d==='desc'?-r:r})}}
+  if(s.sort){const f=cols.find(c=>c.k===s.sort.k);if(f){const val=d=>f.virt?f.virt(d):d[f.k];sorted.sort((a,b)=>{const x=val(a[1]),y=val(b[1]);const r=(typeof x==='number'&&typeof y==='number')?x-y:COLL.compare(String(x??''),String(y??''));return s.sort.d==='desc'?-r:r})}}
   const shown=sorted.slice(0,s.limit);
   const cell=(f,d)=>{let v=f.virt?f.virt(d):d[f.k];if(Array.isArray(v))v=v.join(', ');if(v===undefined||v===null)v='';const sv=String(v);
     if(f.k==='id')return `<td class="id">${esc(sv)}</td>`;if(f.k==='anaKat'&&isEN()&&d.anaKatEn)return `<td><div class="cl">${esc(d.anaKatEn)}</div></td>`;if(f.k==='kod')return `<td>${sv?`<code>${esc(sv)}</code>`:''}</td>`;
