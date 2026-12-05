@@ -2998,5 +2998,6 @@
 {"id":"L20261203125905PR-8866","at":"2026-12-03T12:59:05Z","by":"Claude","col":"kod","docId":"PR-8866","action":"ekle","title":"Omnichannel","changes":{},"note":"Claude sohbetinden · Terminoloji sözlüğü aktarımı"},
 {"id":"L20261203125905PR-8867","at":"2026-12-03T12:59:05Z","by":"Claude","col":"kod","docId":"PR-8867","action":"ekle","title":"Customer Experience (CX)","changes":{},"note":"Claude sohbetinden · Terminoloji sözlüğü aktarımı"},
 {"id":"L20261203125905PR-8868","at":"2026-12-03T12:59:05Z","by":"Claude","col":"kod","docId":"PR-8868","action":"ekle","title":"UI (User Interface)","changes":{},"note":"Claude sohbetinden · Terminoloji sözlüğü aktarımı"},
-{"id":"L20261203125905PR-8869","at":"2026-12-03T12:59:05Z","by":"Claude","col":"kod","docId":"PR-8869","action":"ekle","title":"Bounce Rate (Web)","changes":{},"note":"Claude sohbetinden · Terminoloji sözlüğü aktarımı"}
+{"id":"L20261203125905PR-8869","at":"2026-12-03T12:59:05Z","by":"Claude","col":"kod","docId":"PR-8869","action":"ekle","title":"Bounce Rate (Web)","changes":{},"note":"Claude sohbetinden · Terminoloji sözlüğü aktarımı"},
+{"id":"L20261205105320u0267","at":"2026-12-05T10:53:20Z","by":"Claude","col":"uzun","docId":"u0267","action":"ekle","title":"Evodak Otomasyon Modül 10 – Yatırım Danışmanlık & AR-GE: Uçtan Uca SOP + Seçmeli Hizmet + Teklif/Fiyatlandırma (USD) + Gantt + Çıktı & Medya (v6.1)","changes":{},"note":"Claude sohbetinden · Modül 10 promptu v6.1"}
 ]
