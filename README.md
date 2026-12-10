@@ -39,3 +39,9 @@ tools/build.py        src → index.html + sw.js
 ```
 
 `python3 tools/build.py` çalıştırıp `index.html`'i commit edin. Veri dosyalarının biçimi: dizi, her satırda bir kayıt (`id` alanı benzersiz). Elle düzenlerken bir kayıt eklerseniz `data/log.json`'a da bir satır ekleyin.
+
+## Kayda doğrudan bağlantı (diğer Evodak modülleri için)
+Tek bir kaydı açmak için panel adresinin sonuna şunlardan biri eklenir:
+- Kod & Command: `#kod/PR-0372` (kısa biçim `#PR-0372` da çalışır) · Referans: `#kodref/RF-0001`
+- Uzun prompt: `#uzun/u0015` · Rehber: `#rehber/<id>` · AI Platform: `#platform/p012` · Kayıtlı prompt: `#gecmis/<id>`
+Kayıt bulunamazsa ilgili bölüm açılır ve uyarı gösterilir. Pazarlama, İK ve Görev modülleri promptlara bu bağlantıyla ulaşır.

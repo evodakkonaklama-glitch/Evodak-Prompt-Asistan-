@@ -13,7 +13,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<meta name="evodak-build" content="202612031628">
+<meta name="evodak-build" content="202612101700">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2581,12 +2581,25 @@ function applyLang(){
   connState();
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-lang]');if(!b)return;const l=b.dataset.lang;if(l===UI.lang)return;UI.lang=l;LS.set('evd-lang',l);applyLang();formBuilt=false;if(DRAWER.open)renderDrawer();go(CUR,{relang:true})});
-window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h&&h!==CUR)go(h)});
+/* Kayda doğrudan bağlantı: #kod/PR-3902, #uzun/u0015, #platform/p012, #gecmis/g…, #kodref/RF-0001
+   Diğer Evodak modülleri (Pazarlama, İK, Görev) bu biçimle tek bir kaydı açar. */
+const LINKCOL={kod:'kod',kodref:'kodref',uzun:'uzun',rehber:'rehber',platform:'plat',plat:'plat',model:'model',gecmis:'gecmis'};
+const LINKVIEW={kod:'kod',kodref:'kod',uzun:'uzun',rehber:'uzun',plat:'platform',model:'platform',gecmis:'gecmis'};
+function colFromId(id){if(/^PR-/i.test(id))return'kod';if(/^RF-/i.test(id))return'kodref';if(/^u\d/.test(id))return'uzun';if(/^p\d/.test(id))return'plat';if(/^g/.test(id))return'gecmis';return null}
+function parseHash(){let h='';try{h=decodeURIComponent(location.hash.slice(1))}catch(e){h=location.hash.slice(1)}const i=h.indexOf('/');if(i<0){if(/^(PR|RF)-\d+$/i.test(h)){const c=colFromId(h);return{view:LINKVIEW[c],col:c,id:h.toUpperCase()}}return{view:h,col:null,id:null}}const a=h.slice(0,i),id=h.slice(i+1).trim();const col=LINKCOL[a]||colFromId(id);return{view:LINKVIEW[col]||a,col,id}}
+let PENDING_LINK=null;
+function openLinked(){if(!PENDING_LINK)return false;const{col,id}=PENDING_LINK;if(!col||!DATA[col]||!DATA[col].get(id))return false;PENDING_LINK=null;openRecord(col,id);return true}
+function route(){const r=parseHash();if(r.id){PENDING_LINK={col:r.col,id:r.id};if(r.view!==CUR)go(r.view);openLinked()}else if(r.view&&r.view!==CUR)go(r.view)}
+window.addEventListener('hashchange',route);
 async function boot(){
   applyLang();
   await cacheLoad();
-  go(location.hash.slice(1)||'ana');
+  const r0=parseHash();
+  if(r0.id)PENDING_LINK={col:r0.col,id:r0.id};
+  go(r0.view||'ana');
+  openLinked();
   await loadAll(false);
+  if(PENDING_LINK&&!openLinked()){const l=PENDING_LINK;PENDING_LINK=null;if(l.id)toast(t('Bağlantıdaki kayıt bulunamadı: ','Linked record not found: ')+l.id)}
   if(CUR==='ayar')RENDER.ayar();
 }
 if('serviceWorker' in navigator&&location.protocol==='https:'){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
