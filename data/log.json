@@ -3032,5 +3032,14 @@
 {"id":"L1796903989012","at":"2026-12-10T14:59:48Z","by":"Claude","col":"kod","docId":"PR-8876","action":"ekle","title":"/ajan-reklam","changes":{},"note":"Claude sohbetinden"},
 {"id":"L1796903989014","at":"2026-12-10T14:59:48Z","by":"Claude","col":"kod","docId":"PR-8877","action":"ekle","title":"/ajan-analitik","changes":{},"note":"Claude sohbetinden"},
 {"id":"L1796903989016","at":"2026-12-10T14:59:48Z","by":"Claude","col":"kod","docId":"PR-8878","action":"ekle","title":"/ajan-itibar","changes":{},"note":"Claude sohbetinden"},
-{"id":"L1796903989019","at":"2026-12-10T14:59:48Z","by":"Claude","col":"kod","docId":"PR-8879","action":"ekle","title":"/ajan-kalite","changes":{},"note":"Claude sohbetinden"}
+{"id":"L1796903989019","at":"2026-12-10T14:59:48Z","by":"Claude","col":"kod","docId":"PR-8879","action":"ekle","title":"/ajan-kalite","changes":{},"note":"Claude sohbetinden"},
+{"id":"L1796914992029","at":"2026-12-10T15:03:11Z","by":"Claude","col":"kod","docId":"PR-8876","action":"düzenle","title":"/ajan-reklam","changes":{"durum":["Yeni / İşlenmedi","Aktif"]},"note":"Claude sohbetinden – Faz 4 test sonrası"},
+{"id":"L1796914992065","at":"2026-12-10T15:03:11Z","by":"Claude","col":"kod","docId":"PR-8874","action":"düzenle","title":"/ajan-icerik","changes":{"durum":["Yeni / İşlenmedi","Aktif"]},"note":"Claude sohbetinden – Faz 4 test sonrası"},
+{"id":"L1796914992115","at":"2026-12-10T15:03:11Z","by":"Claude","col":"kod","docId":"PR-8878","action":"düzenle","title":"/ajan-itibar","changes":{"durum":["Yeni / İşlenmedi","Aktif"]},"note":"Claude sohbetinden – Faz 4 test sonrası"},
+{"id":"L1796914992183","at":"2026-12-10T15:03:11Z","by":"Claude","col":"kod","docId":"PR-8875","action":"düzenle","title":"/ajan-arama","changes":{"durum":["Yeni / İşlenmedi","Aktif"]},"note":"Claude sohbetinden – Faz 4 test sonrası"},
+{"id":"L1796914992198","at":"2026-12-10T15:03:11Z","by":"Claude","col":"kod","docId":"PR-8871","action":"düzenle","title":"/evd-ajan-ortak","changes":{"durum":["Yeni / İşlenmedi","Aktif"]},"note":"Claude sohbetinden – Faz 4 test sonrası"},
+{"id":"L1796914992199","at":"2026-12-10T15:03:11Z","by":"Claude","col":"kod","docId":"PR-8872","action":"düzenle","title":"/ajan-bas","changes":{"durum":["Yeni / İşlenmedi","Aktif"],"metinTr":["…","uzman prompt yeri eklendi (T2 testi)"]},"note":"Claude sohbetinden – Faz 4 test sonrası"},
+{"id":"L1796914992200","at":"2026-12-10T15:03:11Z","by":"Claude","col":"kod","docId":"PR-8879","action":"düzenle","title":"/ajan-kalite","changes":{"durum":["Yeni / İşlenmedi","Aktif"]},"note":"Claude sohbetinden – Faz 4 test sonrası"},
+{"id":"L1796914992217","at":"2026-12-10T15:03:11Z","by":"Claude","col":"kod","docId":"PR-8877","action":"düzenle","title":"/ajan-analitik","changes":{"durum":["Yeni / İşlenmedi","Aktif"]},"note":"Claude sohbetinden – Faz 4 test sonrası"},
+{"id":"L1796914992225","at":"2026-12-10T15:03:11Z","by":"Claude","col":"kod","docId":"PR-8873","action":"düzenle","title":"/ajan-strateji","changes":{"durum":["Yeni / İşlenmedi","Aktif"]},"note":"Claude sohbetinden – Faz 4 test sonrası"}
 ]
