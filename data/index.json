@@ -1,9 +1,9 @@
 {
  "panel": "Evodak Prompt Asistanı",
  "rev": "Rev.12",
- "guncelleme": "2026-12-10T14:59:48Z",
+ "guncelleme": "2026-12-11T13:50:48Z",
  "kayitlar": {
-  "kod": 8879,
+  "kod": 8907,
   "kodref": 244,
   "uzun": 43,
   "rehber": 11,
@@ -194,7 +194,8 @@
    "K15.10",
    "K16.01",
    "K16.02",
-   "K16.03"
+   "K16.03",
+   "K16.04"
   ]
  },
  "not_parcalar": "Kod & Command kayıtları data/kod/<Kxx>.json dosyalarındadır (altKat'ın ana kodu; eşleşmeyen K00). Boş alanlar dosyaya yazılmaz."
