@@ -1,10 +1,10 @@
 {
  "panel": "Evodak Prompt Asistanı",
  "rev": "Rev.12",
- "guncelleme": "2026-12-11T13:50:48Z",
+ "guncelleme": "2026-12-11T14:22:51Z",
  "kayitlar": {
-  "kod": 8907,
-  "kodref": 244,
+  "kod": 8955,
+  "kodref": 326,
   "uzun": 43,
   "rehber": 11,
   "plat": 172,
@@ -74,6 +74,7 @@
    "K05.04",
    "K05.05",
    "K05.06",
+   "K05.07",
    "K05.08",
    "K05.09",
    "K05.10",
